@@ -2,7 +2,8 @@
 
 TARGET = esme-gpio-toggle
 SRC    = esme-gpio-toggle.c
-INSTALL_DIR ?= ./.install/usr/bin
+SCRIPT = esme-gpio26-toggle
+INSTALL_DIR ?= ./.install
 
 CFLAGS += $(shell pkg-config --cflags libgpiod)
 LDLIBS += $(shell pkg-config --libs libgpiod)
@@ -10,14 +11,17 @@ LDLIBS += $(shell pkg-config --libs libgpiod)
 # Cible par défaut
 all: $(TARGET)
 
-# Règle implicite : $(TARGET) est construit à partir de $(SRC)
+# Compilation implicite
 $(TARGET): $(SRC)
 	$(CC) $(CFLAGS) -o $(TARGET) $(SRC) $(LDLIBS)
 
-# Installation
-install: $(TARGET)
-	mkdir -p $(INSTALL_DIR)
-	cp $(TARGET) $(INSTALL_DIR)/$(TARGET)
+# Installation : binaire + script init
+install: $(TARGET) $(SCRIPT)
+	mkdir -p $(INSTALL_DIR)/usr/bin
+	mkdir -p $(INSTALL_DIR)/etc/init.d
+	cp $(TARGET) $(INSTALL_DIR)/usr/bin/$(TARGET)
+	cp $(SCRIPT) $(INSTALL_DIR)/etc/init.d/$(SCRIPT)
+	chmod 0755 $(INSTALL_DIR)/etc/init.d/$(SCRIPT)
 
 # Nettoyage
 clean:
